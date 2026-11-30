@@ -92,7 +92,7 @@
     "socket.io-client": "^4.8.3",
     "unicode-emoji-json": "^0.9.0",
     "vue": "3.5.43",
-    "vue-i18n": "^11.4.12",
+    "vue-i18n": "11.4.14",
     "vue-router": "^5.3.1"
   },
   "devDependencies": {
@@ -119,7 +119,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "unplugin-vue-components": "^32.1.0",
-    "vite": "^8.3.0",
+    "vite": "8.3.3",
     "vite-plugin-vue-devtools": "^8.2.1",
     "vue-tsc": "^3.3.11"
   },

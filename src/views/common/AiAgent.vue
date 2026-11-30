@@ -1,15 +1,22 @@
 <script setup lang="ts">
-import {onMounted} from 'vue'
+import {type ComponentInternalInstance, getCurrentInstance, onMounted} from 'vue'
 import {AgentChat} from '@loncra/antdv-chat-pro'
 import {buildAuthHeaders} from '@/requests'
 import {agentConversationHost} from '@/utils/agentWorkspace'
+import {requireNonNullOrUndefined} from '@/utils'
 import {usePrincipalStore} from '@/stores/principalStore.ts'
 
 defineOptions({
   name: 'CommonAiAgent',
 })
 
+const globalProperties =
+  requireNonNullOrUndefined<ComponentInternalInstance>(getCurrentInstance()).appContext.config
+    .globalProperties
+
 const principalStore = usePrincipalStore()
+
+const timeText = (unix?: number) => globalProperties.$dayjs(unix).fromNow()
 
 const conversationHost = {
   ...agentConversationHost,
@@ -34,6 +41,7 @@ onMounted(() => {
         grantedAuthorities: principalStore.state.grantedAuthorities,
       }"
       :build-headers="buildAuthHeaders"
+      :time-text="timeText"
       :conversation-host="conversationHost"
       @installed="() => principalStore.loadPluginInstalls()"
       @uninstalled="principalStore.removePluginInstall"
