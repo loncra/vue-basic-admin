@@ -13,13 +13,13 @@ import {
 import {
   type AgentConversationHost,
   type AgentConversationRecord,
-  isDefaultWorkspace
+  isDefaultWorkspace,
+  workspaceKind
 } from '@loncra/antdv-chat-pro'
 import type {ResolvedAction} from '@loncra/antdv-pro'
 import {isTauri} from '@/utils/common'
 import i18n from '@/i18n'
-import {getEnumValue} from "@loncra/client";
-
+import {AUTH_SERVER_OWNERSHIP, getEnumValue} from "@loncra/client";
 
 const clientWorkspaceRecords: AgentConversationRecord[] = []
 
@@ -55,9 +55,9 @@ async function pickLocalFolders(): Promise<string | null> {
   return typeof selected === 'string' ? selected : null
 }
 
-function workspaceKind(item: AgentConversationRecord): string {
-  return (item.metadata as Record<string, unknown> | undefined)?.[AGENT_WORKSPACE_METADATA_KIND] as string
-}
+/*function workspaceKind(item: AgentConversationRecord): ExecutionChannel {
+  return (item.metadata as Record<string, unknown> | undefined)?.[AGENT_WORKSPACE_METADATA_KIND] as ExecutionChannel
+}*/
 
 function isClientWorkspaceItem(item: AgentConversationRecord): boolean {
   return workspaceKind(item) === AI_SERVER_EXECUTION_CHANNEL.CLIENT
@@ -89,8 +89,9 @@ function addLocalWorkspaceAction(refresh: () => Promise<void>): ResolvedAction {
       }
       const name = root.split(/[\\/]/).filter(Boolean).pop() ?? ''
       const key = crypto.randomUUID()
-      const entity = {
+      const entity:AgentConversationEntity = {
         type: AI_SERVER_AGENT_CONVERSATION_TYPE.CUSTOMIZE_WORKSPACE,
+        ownership:AUTH_SERVER_OWNERSHIP.USER,
         name,
         metadata: {
           [AGENT_WORKSPACE_METADATA_KIND]: AI_SERVER_EXECUTION_CHANNEL.CLIENT,
@@ -98,8 +99,8 @@ function addLocalWorkspaceAction(refresh: () => Promise<void>): ResolvedAction {
           default: false,
           key,
         },
-      } as AgentConversationEntity
-      await AgentService.saveConversation(entity, AI_SERVER_EXECUTION_CHANNEL.CLIENT)
+      }
+      await AgentService.saveConversation(entity/*, AI_SERVER_EXECUTION_CHANNEL.CLIENT*/)
       await refresh()
     },
   }
@@ -127,12 +128,15 @@ export const agentConversationHost: Partial<AgentConversationHost> = {
     }
     return isDefaultWorkspace(getEnumValue(item.type)) ? ['create'] : ['create', 'delete']
   },
-  onRemove: async (item) => {
-    if (!isClientWorkspaceItem(item) || isDefaultWorkspace(getEnumValue(item.type))) {
+  /*onRemove: async (item) => {
+    /!*if (!isClientWorkspaceItem(item) || isDefaultWorkspace(getEnumValue(item.type))) {
       return isClientWorkspaceItem(item)
+    }*!/
+    if (isDefaultWorkspace(getEnumValue(item.type))) {
+      return false
     }
-    await AgentService.deleteConversation([String(item.id)], AI_SERVER_EXECUTION_CHANNEL.CLIENT)
+    await AgentService.deleteConversation([{id:item.id,value:workspaceKind(item)}])
     return true
-  },
+  },*/
   workspaceActions: ({refresh}) => isTauri() ? [addLocalWorkspaceAction(refresh)] : [],
 }

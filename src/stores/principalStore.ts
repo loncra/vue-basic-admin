@@ -12,10 +12,9 @@ import {
   AuthServerService,
   EnterpriseService
 } from '@loncra/client/auth'
-import type {UserPluginInstallResult, UserPluginMetadata} from '@loncra/client/ai'
+import type {UserPluginInstallResponseBody} from '@loncra/client/ai'
 import {AgentHubService} from '@loncra/client/ai'
 import type {RestResult} from '@loncra/client/commons'
-import {getEnumValue} from '@loncra/client/commons'
 import type {ObjectWriteResult} from '@loncra/client/resource'
 import {isBusinessSuccess} from '@/requests'
 import {STORE} from '@/constants'
@@ -57,7 +56,7 @@ const RESET: AuthenticationInfo = {
 
 export const usePrincipalStore = defineStore(STORE.PRINCIPAL_ID, () => {
   const state: Ref<AuthenticationInfo> = ref(RESET)
-  const pluginInstalls = ref<UserPluginInstallResult[]>([])
+  const pluginInstalls = ref<UserPluginInstallResponseBody[]>([])
   const pluginServices = ref<string[]>([])
 
   function hasPermission(permission: string): boolean {
@@ -192,16 +191,21 @@ export const usePrincipalStore = defineStore(STORE.PRINCIPAL_ID, () => {
   }
 
   async function loadPluginInstalls(): Promise<void> {
-    const result: RestResult<UserPluginInstallResult[]> = await AgentHubService.my()
+    const result: RestResult<UserPluginInstallResponseBody[]> = await AgentHubService.my()
     pluginInstalls.value = result.data || []
   }
 
-  function removePluginInstall(uninstall: UserPluginMetadata): void {
-    const targetType = getEnumValue(uninstall.targetType)
+  /*function removePluginInstall(uninstall: BasicUserPluginMetadata): void {
+    const targetType = getEnumValue(uninstall.type)
     const scope = getEnumValue(uninstall.scope)
-    const workspaces = uninstall.workspaces ?? []
-    pluginInstalls.value = pluginInstalls.value.filter((item) => {
-      if (getEnumValue(item.targetType) !== targetType || item.pluginPackage.id !== uninstall.packageId) {
+    pluginInstalls.value
+      .filter(p => getEnumValue(p.scope) === scope)
+    //const workspacePluginInstall = uninstall as WorkspacePluginInstallEntity
+    //const workspaces = workspacePluginInstall.workspaces ?? []
+
+
+    /!*pluginInstalls.value = pluginInstalls.value.filter((item) => {
+      if (getEnumValue(item.type) !== targetType || item.pluginPackage.id !== uninstall.packageId) {
         return true
       }
       if (scope != null && getEnumValue(item.scope) !== scope) {
@@ -211,8 +215,8 @@ export const usePrincipalStore = defineStore(STORE.PRINCIPAL_ID, () => {
         return false
       }
       return !workspaces.some((workspace) => item.workspace?.id === workspace.id)
-    })
-  }
+    })*!/
+  }*/
 
   const isAuthenticated = computed(() => state.value.authenticated)
 
@@ -223,7 +227,7 @@ export const usePrincipalStore = defineStore(STORE.PRINCIPAL_ID, () => {
     pluginInstalls,
     pluginServices,
     loadPluginInstalls,
-    removePluginInstall,
+    /*removePluginInstall,*/
     hasPermission,
     hasAnyPermission,
     hasRole,

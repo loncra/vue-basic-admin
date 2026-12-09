@@ -52,7 +52,7 @@ function confirmKeyValueTables() {
 function onAuthChange(_item: KeyValueRow, data: KeyValueRow[]): void {
   const entity = formRef.value?.entity
   if (entity?.metadata.authConfig) {
-    entity.metadata.authConfig.items = data.map((row) => ({key: row.key, placeholder: String(row.placeholder ?? '')}))
+    entity.metadata.authConfig.items = data.map((row) => ({key: row.key, placeholder: String(row.value ?? '')}))
   }
 }
 
@@ -285,7 +285,7 @@ const {onSuccess, onStale, formKey} = useFormSuccessBack({
             ref="authTableRef"
             :form-item-name-prefix="['manualAuth','dataSource']"
             :title="$t('aiServer.mcpPackage.authRequestContent')"
-            :columns="{value: {title: $t('common.authPlaceholder'), field: 'placeholder', rules: null}}"
+            :value-prop="{title: $t('common.authPlaceholder'), config:{rules:[]}}"
             v-model:value="(entity as McpPackageEntityWithSources).manualAuth.dataSource"
             @change="onAuthChange"
           >

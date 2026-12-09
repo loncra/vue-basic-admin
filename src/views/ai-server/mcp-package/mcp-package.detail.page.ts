@@ -1,6 +1,7 @@
 import {
   AI_SERVER_API_KEY_MODE,
   AI_SERVER_MCP_CLIENT_TYPE,
+  AI_SERVER_PLUGIN_TYPE,
   type McpPackageEntity,
 } from '@loncra/client/ai'
 import {getEnumName, getEnumValue, TIME_UNIT_TYPE, YES_OR_NO_TYPE} from '@loncra/client/commons'
@@ -27,7 +28,7 @@ export const mcpPackageDetailPage = defineDetailPage(mcpPackageCore, {
     authMode: 0,
     origin: 0,
     status: 0,
-    type: 0,
+    type: AI_SERVER_PLUGIN_TYPE.MCP,
     icon: '',
     dynamicActivation: YES_OR_NO_TYPE.NO,
     initializeTimeout: {value: 0, unit: TIME_UNIT_TYPE.SECONDS},

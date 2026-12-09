@@ -43,8 +43,8 @@ onMounted(() => {
       :build-headers="buildAuthHeaders"
       :time-text="timeText"
       :conversation-host="conversationHost"
-      @installed="() => principalStore.loadPluginInstalls()"
-      @uninstalled="principalStore.removePluginInstall"
+      @pluginInstalled="() => principalStore.loadPluginInstalls()"
+      @pluginUninstalled="() => principalStore.loadPluginInstalls()"
     >
       <template #agentAvatar>
         <icon-font type="icon-xiaojiage-a" />

@@ -169,7 +169,7 @@ function getRouteCachePrefix(route: RouteLocationNormalizedLoaded | RouteResourc
     return String(loaded?.meta?.parentKeepAlive || loaded.fullPath);
   } else {
     const loaded = (route as RouteResourceMetadata)
-    return String(loaded.parentKeepAlive || loaded.page);
+    return String(loaded.parentKeepAlive || (loaded.path || loaded.page));
   }
 }
 

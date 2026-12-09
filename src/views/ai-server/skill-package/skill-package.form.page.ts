@@ -39,7 +39,7 @@ function createEmptyEntity(): SkillPackageSavePayload {
     additionalInformation: '',
     origin: undefined as unknown as number,
     status: undefined as unknown as number,
-    type: undefined as unknown as number,
+    type: undefined as unknown as string,
     icon: '',
     defaultUpdatePolicy: undefined as unknown as number,
     sourceType: undefined as unknown as number,

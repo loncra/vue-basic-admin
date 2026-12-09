@@ -86,7 +86,7 @@ function createEmptyEntity(): McpPackageEntityWithSources {
     authMode: undefined as unknown as number,
     origin: undefined as unknown as number,
     status: undefined as unknown as number,
-    type: undefined as unknown as number,
+    type: undefined as unknown as string,
     category: undefined as unknown as DataDictionaryMetadata,
     dynamicActivation: YES_OR_NO_TYPE.NO,
     icon: '',
@@ -170,7 +170,7 @@ export function hydrateManualAuth(record: McpPackageEntityWithSources): void {
   record.manualAuth.dataSource = (record.metadata.authConfig?.items ?? []).map((item) => ({
     id: crypto.randomUUID(),
     key: item.key,
-    placeholder: item.placeholder,
+    value: item.placeholder,
     editing: false,
   }))
 }
@@ -308,7 +308,7 @@ export const mcpPackageFormPage = defineFormPage(mcpPackageCore, {
     if (entity.metadata.authConfig) {
       entity.metadata.authConfig.items = (entity.manualAuth?.dataSource ?? []).map((row) => ({
         key: row.key,
-        placeholder: String(row.placeholder ?? ''),
+        placeholder: String(row.value ?? ''),
       }))
     }
 
