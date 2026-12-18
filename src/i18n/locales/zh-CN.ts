@@ -338,6 +338,7 @@ const locale: LanguagePack = {
     oldPassword:'旧密码',
     newPassword:'新密码',
     rememberMe: '记住我',
+    toPersonal: '个人/企业账户登录',
     forgotPassword: '忘记密码?',
     log:'登录日志',
     phoneLogin: '手机号码',

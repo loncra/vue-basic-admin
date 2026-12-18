@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import {App} from 'antdv-next'
-import {CrudHomePage, type CrudHomePageExpose, Form as LForm} from '@loncra/antdv-pro'
+import {
+  CrudHomePage,
+  type CrudHomePageExpose,
+  Form as LForm,
+  useDateFormat
+} from '@loncra/antdv-pro'
 import {
   AiSkillPackageService,
   type SkillPackageEntity,
@@ -23,6 +28,7 @@ const snapshotFormRef = ref()
 const releaseCache = ref(new Map<number, SkillReleaseEntity[]>())
 const releaseLoading = ref(new Set<number>())
 const releaseService = new AiSkillPackageService()
+const {dateTimeFormat} = useDateFormat();
 
 async function loadReleases(record: SkillPackageEntity): Promise<void> {
   const packageId = Number(record.id)
@@ -81,6 +87,7 @@ function cancelSnapshot(): void {
             {{ $t('agent.hub.changelog.text') }}
           </a-typography-text>
           <skill-release-change-log
+            :time-text="(unixTime?: number) => dateTimeFormat(unixTime)"
             :data-source="releaseCache.get(Number(record.id)) ?? []"
             :loading="releaseLoading.has(Number(record.id))"
           />

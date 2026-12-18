@@ -289,7 +289,10 @@ onMounted(() => register.value = globalProperties.$route.query.register === 'tru
         </a-button>
       </template>
       <div v-else-if="authenticationType === AUTH_SERVER_AUTHENTICATION_TYPE.CONSOLE" class="text-center">
-        <a-typography-link href="/forgot/password">{{ $t('auth.forgotPassword') }}</a-typography-link>
+        <a-flex justify="space-between" align="center" >
+          <a-typography-link href="/auth/personal">{{ $t('auth.toPersonal') }}</a-typography-link>
+          <a-typography-link href="/forgot/password">{{ $t('auth.forgotPassword') }}</a-typography-link>
+        </a-flex>
       </div>
     </a-flex>
   </a-spin>
