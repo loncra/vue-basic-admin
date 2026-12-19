@@ -23,11 +23,9 @@ export function registerAgentFilesystemExecutor(socketStore: SocketStore): void 
       let result;
       if (scope?.type === 'store') {
         result = await invoke('agent_fs', {operation, params, scope: 'store', base: scope.base ?? '', root: ''})
-        console.log('[RPC-FS-TRACE] recv operation=', operation, 'params=', params,'workspace scope=', scope?.type, 'invoke result=', result)
       } else {
         const root = await resolveAgentWorkspaceRoot(scope)
         result = await invoke('agent_fs', {operation, params, scope: 'workspace', root})
-        console.log('[RPC-FS-TRACE] recv operation=', operation, 'params=', params,'workspace scope=', scope, 'resolved root=', root, 'invoke result=', result)
       }
       ack(result)
     } catch (error) {
