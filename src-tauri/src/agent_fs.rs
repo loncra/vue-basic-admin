@@ -72,9 +72,9 @@ pub async fn agent_fs(
     params: Value,
     scope: String,
     base: Option<String>,
-    roots: Vec<String>,
+    root: String,
 ) -> Result<Value, String> {
-    let effective_roots = resolve_roots(&app, &scope, &base, &roots)?;
+    let effective_roots = resolve_roots(&app, &scope, &base, &root)?;
     let prefix = if scope == "store" { "/" } else { WORKSPACE_ROOT };
     let result = dispatch(&operation, &params, &effective_roots, prefix).await;
     Ok(match result {
@@ -137,7 +137,7 @@ async fn dispatch(operation: &str, params: &Value, roots: &[String], prefix: &st
     }
 }
 
-fn resolve_roots(app: &AppHandle, scope: &str, base: &Option<String>, roots: &[String]) -> Result<Vec<String>, String> {
+fn resolve_roots(app: &AppHandle, scope: &str, base: &Option<String>, root: &str) -> Result<Vec<String>, String> {
     if scope == "store" {
         let home = app.path().home_dir().map_err(|error| error.to_string())?;
         let mount = match base.as_deref().map(str::trim) {
@@ -147,10 +147,10 @@ fn resolve_roots(app: &AppHandle, scope: &str, base: &Option<String>, roots: &[S
         fs::create_dir_all(&mount).map_err(|error| format!("创建数据区目录失败: {error}"))?;
         return Ok(vec![mount.to_string_lossy().to_string()]);
     }
-    if roots.is_empty() {
+    if root.trim().is_empty() {
         return Err("工作空间未配置目录".into());
     }
-    Ok(roots.to_vec())
+    Ok(vec![root.to_string()])
 }
 
 fn success(execute_code: &str, data: Value) -> Value {
@@ -459,6 +459,12 @@ fn command_under_root(command: &str, root: &str) -> Result<(), String> {
 
 fn map_virtual_root(command: &str, root: &str) -> String {
     let host = root.replace('\\', "/").trim_end_matches('/').to_string();
+    // Java 侧 CompositeFilesystem 列根目录时给 defaultBackend 传的是裸 "/"，
+    // Windows 上 PathBuf::from("/") 会被当成绝对路径跑到盘符根，被 under_root 拒绝。
+    // 这里把裸 "/" 直接映射成工作空间根。
+    if command == "/" {
+        return host;
+    }
     let mut mapped = String::new();
     let mut cursor = 0;
     while let Some(offset) = command[cursor..].find(WORKSPACE_ROOT) {
@@ -484,8 +490,9 @@ fn file_entry(path: &Path, display: &str) -> FileEntry {
 }
 
 fn display_path(path: &Path, root: &str, prefix: &str) -> String {
+    let p = prefix.trim_end_matches('/');
     path.strip_prefix(PathBuf::from(root))
-        .map(|relative| format!("{prefix}/{}", relative.to_string_lossy().replace('\\', "/")))
+        .map(|relative| format!("{p}/{}", relative.to_string_lossy().replace('\\', "/")))
         .unwrap_or_else(|_| path.to_string_lossy().replace('\\', "/"))
 }
 
