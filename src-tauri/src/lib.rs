@@ -1,4 +1,9 @@
+mod agent_file;
 mod agent_fs;
+mod agent_fs_resolver;
+mod agent_fs_support;
+mod agent_journal;
+mod agent_shell;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
